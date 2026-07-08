@@ -7,7 +7,7 @@
 company founded by Dr. Nancy Li that helps aspiring and current product managers break into
 and grow in the field. PMA runs cohort-based bootcamps, 1:1 coaching, mock interviews,
 resume/LinkedIn support, and maintains an active alumni network of PMs placed at companies
-like Google, Amazon, and Meta. Learn more: https://www.linkedin.com/company/product-manager-accelerator
+like Google, Amazon, and Meta. Learn more: https://www.linkedin.com/school/pmaccelerator/.
 
 ---
 

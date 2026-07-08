@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Station · Weather Records</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0d1420;
+    --bg-panel: #121b2b;
+    --bg-card: #17223570;
+    --line: #26344a;
+    --ink: #e7edf5;
+    --ink-dim: #8ea0bb;
+    --warm: #e8a854;
+    --cool: #5ec2e0;
+    --danger: #e05c5c;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'Inter', sans-serif;
+  }
+  *{ box-sizing: border-box; }
+  body{
+    margin:0; background: radial-gradient(1200px 600px at 15% -10%, #16223a 0%, var(--bg) 55%);
+    color: var(--ink); font-family: var(--sans); min-height:100vh;
+  }
+  a{ color: var(--cool); }
+  header{
+    padding: 40px 32px 24px; border-bottom: 1px solid var(--line);
+    display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px;
+  }
+  .eyebrow{ font-family: var(--mono); font-size:12px; letter-spacing:.14em; color: var(--warm); text-transform:uppercase; }
+  h1{ font-family: var(--mono); font-weight:600; font-size: 28px; margin: 6px 0 0; letter-spacing: -0.01em; }
+  .byline{ font-size:13px; color: var(--ink-dim); max-width:520px; line-height:1.5; }
+  main{ max-width: 1080px; margin: 0 auto; padding: 32px; display:grid; gap:32px; }
+  .panel{
+    background: var(--bg-panel); border:1px solid var(--line); border-radius:10px; padding:24px;
+  }
+  .panel h2{ font-family: var(--mono); font-size:14px; text-transform:uppercase; letter-spacing:.08em; color: var(--ink-dim); margin:0 0 18px; }
+  .grid-2{ display:grid; grid-template-columns: 1fr 1fr; gap:14px; }
+  .grid-3{ display:grid; grid-template-columns: 1fr 1fr 1fr; gap:14px; }
+  label{ display:block; font-size:12px; color: var(--ink-dim); margin-bottom:6px; font-family: var(--mono); }
+  input, textarea{
+    width:100%; background:#0b1220; border:1px solid var(--line); color: var(--ink);
+    padding:10px 12px; border-radius:6px; font-family: var(--sans); font-size:14px;
+  }
+  input:focus, textarea:focus{ outline:none; border-color: var(--warm); }
+  button{
+    font-family: var(--mono); font-size:13px; letter-spacing:.03em; text-transform:uppercase;
+    background: var(--warm); color:#20140a; border:none; padding:10px 18px; border-radius:6px;
+    cursor:pointer; font-weight:600;
+  }
+  button.secondary{ background: transparent; color: var(--cool); border:1px solid var(--line); }
+  button.danger{ background: transparent; color: var(--danger); border:1px solid var(--line); }
+  button:hover{ filter:brightness(1.08); }
+  .row{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  #create-status, #records-status{ font-family: var(--mono); font-size:12px; color: var(--ink-dim); min-height:16px; }
+  #create-status.error, #records-status.error{ color: var(--danger); }
+  #create-status.ok{ color:#79d99b; }
+
+  .record{
+    border:1px solid var(--line); border-radius:8px; padding:18px; margin-bottom:14px; background: var(--bg-card);
+  }
+  .record-head{ display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:baseline; }
+  .record-head h3{ margin:0; font-size:17px; font-family: var(--mono); }
+  .record-id{ font-family: var(--mono); font-size:11px; color: var(--ink-dim); }
+  .meta-line{ font-size:12.5px; color: var(--ink-dim); margin-top:4px; }
+  table.temps{ width:100%; border-collapse: collapse; margin-top:12px; font-family: var(--mono); font-size:12.5px; }
+  table.temps th, table.temps td{ text-align:left; padding:5px 8px; border-bottom:1px solid var(--line); }
+  table.temps th{ color: var(--ink-dim); font-weight:500; }
+  .temp-max{ color: var(--warm); }
+  .temp-min{ color: var(--cool); }
+  .actions{ display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+  .actions select{ background:#0b1220; color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:8px 10px; font-family: var(--mono); font-size:12px; }
+  .related-box{ margin-top:12px; font-size:13px; background:#0b1220; border:1px solid var(--line); border-radius:6px; padding:12px; display:none; }
+  .related-box a{ display:block; margin-top:4px; }
+  footer{ text-align:center; color: var(--ink-dim); font-size:12px; padding: 24px; font-family: var(--mono); }
+  .empty{ color: var(--ink-dim); font-family: var(--mono); font-size:13px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="eyebrow">Tech Assessment 2 &middot; Backend</div>
+    <h1>STATION — Weather Records</h1>
+    <div class="byline">Look up weather for any location and date range, persist it, edit it, delete it, export it. Built by <strong>Erijon Huruglica</strong>.</div>
+  </div>
+  <div class="byline" style="text-align:right; max-width:340px;">
+    <strong style="color:var(--ink)">About PM Accelerator</strong><br/>
+    Product Manager Accelerator (PMA) is a training &amp; mentorship company founded by Dr. Nancy Li that helps
+    people break into and grow in product management through cohort-based bootcamps, 1:1 coaching, mock interviews,
+    and an active alumni network. <a href="https://www.linkedin.com/school/pmaccelerator/" target="_blank">LinkedIn →</a>
+  </div>
+</header>
+
+<main>
+
+  <section class="panel">
+    <h2>Create a record</h2>
+    <div class="grid-3">
+      <div>
+        <label for="loc">Location</label>
+        <input id="loc" placeholder="Gjilan, Kosovo / 10001 / 42.36,-71.06" />
+      </div>
+      <div>
+        <label for="start">Start date</label>
+        <input id="start" type="date" />
+      </div>
+      <div>
+        <label for="end">End date</label>
+        <input id="end" type="date" />
+      </div>
+    </div>
+    <div style="margin-top:14px;">
+      <label for="notes">Notes (optional)</label>
+      <textarea id="notes" rows="2" placeholder="Anything worth remembering about this trip/lookup..."></textarea>
+    </div>
+    <div class="row" style="margin-top:14px;">
+      <button onclick="createRecord()">Fetch &amp; save weather</button>
+      <span id="create-status"></span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="row" style="justify-content:space-between;">
+      <h2 style="margin:0;">Saved records</h2>
+      <div class="row">
+        <input id="search" placeholder="filter by location..." style="width:220px;" oninput="loadRecords()" />
+        <select id="export-fmt">
+          <option value="json">JSON</option>
+          <option value="csv">CSV</option>
+          <option value="xml">XML</option>
+          <option value="markdown">Markdown</option>
+          <option value="pdf">PDF</option>
+        </select>
+        <button class="secondary" onclick="exportAll()">Export all</button>
+      </div>
+    </div>
+    <div id="records-status"></div>
+    <div id="records-list" style="margin-top:16px;"></div>
+  </section>
+
+</main>
+
+<footer>Data: Open-Meteo (weather, geocoding, air quality) · Google Maps · YouTube Data API (optional)</footer>
+
+<script>
+const API = "/api/weather-records";
+
+function fmtErr(e){ return (e && e.detail) ? e.detail : "Something went wrong."; }
+
+async function createRecord(){
+  const status = document.getElementById('create-status');
+  status.className = ''; status.textContent = 'Looking up location and fetching weather...';
+  const body = {
+    location: document.getElementById('loc').value,
+    start_date: document.getElementById('start').value,
+    end_date: document.getElementById('end').value,
+    notes: document.getElementById('notes').value,
+  };
+  try{
+    const res = await fetch(API, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+    const data = await res.json();
+    if(!res.ok) throw data;
+    status.className = 'ok';
+    status.textContent = `Saved record #${data.id} for ${data.resolved_name}.`;
+    document.getElementById('notes').value = '';
+    loadRecords();
+  }catch(e){
+    status.className = 'error';
+    status.textContent = fmtErr(e);
+  }
+}
+
+async function loadRecords(){
+  const listEl = document.getElementById('records-list');
+  const statusEl = document.getElementById('records-status');
+  const q = document.getElementById('search').value;
+  statusEl.textContent = 'Loading...'; statusEl.className='';
+  try{
+    const res = await fetch(`${API}${q ? '?location='+encodeURIComponent(q) : ''}`);
+    const data = await res.json();
+    if(!res.ok) throw data;
+    statusEl.textContent = '';
+    if(data.length === 0){ listEl.innerHTML = '<div class="empty">No records yet — create one above.</div>'; return; }
+    listEl.innerHTML = data.map(renderRecord).join('');
+  }catch(e){
+    statusEl.className = 'error';
+    statusEl.textContent = fmtErr(e);
+  }
+}
+
+function renderRecord(r){
+  const rows = r.daily_weather.map(d => `
+    <tr>
+      <td>${d.date}</td>
+      <td class="temp-max">${d.temp_max_c ?? '—'}°</td>
+      <td class="temp-min">${d.temp_min_c ?? '—'}°</td>
+      <td>${d.temp_mean_c ?? '—'}°</td>
+    </tr>`).join('');
+  return `
+  <div class="record" id="rec-${r.id}">
+    <div class="record-head">
+      <h3>${r.resolved_name}</h3>
+      <span class="record-id">#${r.id}</span>
+    </div>
+    <div class="meta-line">Queried as "${r.location_query}" · ${r.latitude.toFixed(2)}, ${r.longitude.toFixed(2)} · ${r.start_date} → ${r.end_date}</div>
+    ${r.notes ? `<div class="meta-line">Notes: ${r.notes}</div>` : ''}
+    <table class="temps">
+      <thead><tr><th>Date</th><th>Max</th><th>Min</th><th>Mean</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div class="actions">
+      <button class="secondary" onclick="editRecord(${r.id})">Edit</button>
+      <button class="danger" onclick="deleteRecord(${r.id})">Delete</button>
+      <button class="secondary" onclick="showRelated(${r.id})">Maps / videos / air quality</button>
+      <button class="secondary" onclick="exportOne(${r.id})">Export this record</button>
+    </div>
+    <div class="related-box" id="related-${r.id}"></div>
+  </div>`;
+}
+
+async function editRecord(id){
+  const newLocation = prompt("New location (leave blank to keep current):", "");
+  const newStart = prompt("New start date YYYY-MM-DD (leave blank to keep current):", "");
+  const newEnd = prompt("New end date YYYY-MM-DD (leave blank to keep current):", "");
+  const newNotes = prompt("New notes (leave blank to keep current):", "");
+  const payload = {};
+  if(newLocation) payload.location = newLocation;
+  if(newStart) payload.start_date = newStart;
+  if(newEnd) payload.end_date = newEnd;
+  if(newNotes) payload.notes = newNotes;
+  if(Object.keys(payload).length === 0) return;
+  try{
+    const res = await fetch(`${API}/${id}`, {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
+    const data = await res.json();
+    if(!res.ok) throw data;
+    loadRecords();
+  }catch(e){ alert(fmtErr(e)); }
+}
+
+async function deleteRecord(id){
+  if(!confirm(`Delete record #${id}? This cannot be undone.`)) return;
+  const res = await fetch(`${API}/${id}`, {method:'DELETE'});
+  if(res.status === 204){ loadRecords(); } else { alert('Could not delete record.'); }
+}
+
+async function showRelated(id){
+  const box = document.getElementById(`related-${id}`);
+  if(box.style.display === 'block'){ box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  box.textContent = 'Loading maps, videos, and air quality...';
+  const res = await fetch(`${API}/${id}/related`);
+  const data = await res.json();
+  let html = `<div><strong>Google Maps:</strong> <a href="${data.google_maps.map_link}" target="_blank">${data.google_maps.map_link}</a></div>`;
+  if(data.air_quality){
+    html += `<div style="margin-top:6px;"><strong>Air quality (current):</strong> US AQI ${data.air_quality.us_aqi ?? '—'}, PM2.5 ${data.air_quality.pm2_5 ?? '—'}, PM10 ${data.air_quality.pm10 ?? '—'}</div>`;
+  }
+  if(data.youtube_videos && data.youtube_videos.length){
+    html += `<div style="margin-top:6px;"><strong>YouTube:</strong>` + data.youtube_videos.map(v => `<a href="${v.video_url}" target="_blank">${v.title}</a>`).join('') + `</div>`;
+  } else {
+    html += `<div style="margin-top:6px; color:var(--ink-dim);">${data.youtube_note || 'No videos found.'}</div>`;
+  }
+  box.innerHTML = html;
+}
+
+function exportAll(){
+  const fmt = document.getElementById('export-fmt').value;
+  window.open(`${API}/export/${fmt}`, '_blank');
+}
+function exportOne(id){
+  const fmt = document.getElementById('export-fmt').value;
+  window.open(`${API}/export/${fmt}?record_id=${id}`, '_blank');
+}
+
+loadRecords();
+</script>
+</body>
+</html>

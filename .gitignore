@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.env
+weather_app.db
+.venv/
+venv/
